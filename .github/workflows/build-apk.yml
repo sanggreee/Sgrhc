@@ -27,7 +27,6 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           api-level: 36
-          ndk-version: "27.1.12297006"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
