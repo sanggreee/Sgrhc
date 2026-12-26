@@ -56,7 +56,15 @@ jobs:
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --console=plain --stacktrace 2>&1 | tee gradle-build.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" -ne 0 ]; then
+            echo "=== ROOT CAUSE ==="
+            grep -nE "FAILURE:|> Task .* FAILED|Caused by:|error:|Exception:" gradle-build.log | tail -n 40 || true
+            exit "$RC"
+          fi
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
