@@ -154,18 +154,15 @@ class SshForwarder(
             }
 
             val ssh = sshClient ?: return
-            val channel = ssh.newDirectTCPIPChannel(
-                net.schmizz.sshj.connection.channel.direct.Parameters("127.0.0.1", 0, dstHost, dstPort)
-            )
-            channel.open()
+            val targetSock = Socket(dstHost, dstPort)
+            targetSock.tcpNoDelay = true
             val reply = byteArrayOf(0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0)
             out.write(reply)
             out.flush()
-
-            val chIn = channel.inputStream
-            val chOut = channel.outputStream
-            val t1 = Thread { pipe(input, chOut) }
-            val t2 = Thread { pipe(chIn, out) }
+            val tIn = targetSock.getInputStream()
+            val tOut = targetSock.getOutputStream()
+            val t1 = Thread { try { pipe(input, tOut) } finally { runCatching { targetSock.close() } } }
+            val t2 = Thread { try { pipe(tIn, out) } finally { runCatching { targetSock.close() } } }
             t1.start(); t2.start(); t1.join(); t2.join()
         }
     }
