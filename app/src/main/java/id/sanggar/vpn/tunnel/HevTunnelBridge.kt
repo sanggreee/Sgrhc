@@ -22,15 +22,9 @@ object HevTunnelBridge {
         return nativeStart(tunFd, socksHost, socksPort, mtu)
     }
 
-    fun stop() = runCatching {
-        if (libraryLoaded) {
+    fun stop() {
+        runCatching {
             nativeStop()
         }
     }
-
-    fun isRunning(): Boolean = libraryLoaded && nativeIsRunning()
-
-    private external fun nativeStart(tunFd: Int, socksHost: String, socksPort: Int, mtu: Int): Boolean
-    private external fun nativeStop()
-    private external fun nativeIsRunning(): Boolean
 }
