@@ -38,7 +38,14 @@ class SshForwarder(
 
             val ssh = SSHClient()
             ssh.addHostKeyVerifier(PromiscuousVerifier())
-            ssh.connectWithProxy(config.sshHost, config.sshPort, rawSocket)
+            ssh.setSocketFactory(object : javax.net.SocketFactory() {
+                override fun createSocket(): Socket = rawSocket
+                override fun createSocket(host: String?, port: Int): Socket = rawSocket
+                override fun createSocket(host: String?, port: Int, localHost: java.net.InetAddress?, localPort: Int): Socket = rawSocket
+                override fun createSocket(host: java.net.InetAddress?, port: Int): Socket = rawSocket
+                override fun createSocket(host: java.net.InetAddress?, port: Int, localAddress: java.net.InetAddress?, localPort: Int): Socket = rawSocket
+            })
+            ssh.connect(config.sshHost, config.sshPort)
             ssh.authPassword(config.username, config.password)
             sshClient = ssh
             LogBus.log("SSH authenticated to ${config.sshHost}:${config.sshPort}")
@@ -147,13 +154,15 @@ class SshForwarder(
             }
 
             val ssh = sshClient ?: return
-            val directTcpip = ssh.newRemoteForwarder(dstHost, dstPort)
+            val channel = ssh.connection.channelOpenDirectTCPIP(dstHost, dstPort, "127.0.0.1", 0)
             val reply = byteArrayOf(0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0)
             out.write(reply)
             out.flush()
 
-            val t1 = Thread { pipe(input, directTcpip.outputStream) }
-            val t2 = Thread { pipe(directTcpip.inputStream, out) }
+            val chIn = channel.inputStream
+            val chOut = channel.outputStream
+            val t1 = Thread { pipe(input, chOut) }
+            val t2 = Thread { pipe(chIn, out) }
             t1.start(); t2.start(); t1.join(); t2.join()
         }
     }

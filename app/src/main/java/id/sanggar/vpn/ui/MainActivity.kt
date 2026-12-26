@@ -205,8 +205,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshLogs() {
         val lines = LogBus.snapshot()
-        binding.tvLogs.text = if (lines.isEmpty()) "Belum ada log." else lines.joinToString("
-")
+        binding.tvLogs.text = if (lines.isEmpty()) "Belum ada log." else lines.joinToString("\n")
     }
 
     override fun onDestroy() {
