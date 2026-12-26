@@ -24,7 +24,7 @@ object HevTunnelBridge {
 
     fun stop() {
         runCatching {
-            // native stop unavailable in this build
+            // no external stop function in HevTunnelBridge
         }
     }
 }
