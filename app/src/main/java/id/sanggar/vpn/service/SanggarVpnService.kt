@@ -93,7 +93,11 @@ class SanggarVpnService : VpnService() {
         }.also { it.start() }
     }
 
+    private var isStopping = false
+
     private fun stopVpn(autoReconnect: Boolean) {
+        if (isStopping) return
+        isStopping = true
         if (!autoReconnect) {
             reconnectThread?.interrupt()
             reconnectThread = null
@@ -106,6 +110,7 @@ class SanggarVpnService : VpnService() {
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
         LogBus.log("VPN disconnected.")
+        isStopping = false
     }
 
     private fun buildNotification(text: String): Notification {

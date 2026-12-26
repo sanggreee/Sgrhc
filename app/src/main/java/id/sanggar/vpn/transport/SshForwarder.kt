@@ -22,6 +22,7 @@ class SshForwarder(
     private val protectSocket: (Socket) -> Boolean
 ) {
     private val running = AtomicBoolean(false)
+    private val stopping = java.util.concurrent.atomic.AtomicBoolean(false)
     private var sshClient: SSHClient? = null
     private var localSocksServer: ServerSocket? = null
     private var transportSocket: Socket? = null
