@@ -23,10 +23,23 @@ jobs:
           distribution: "temurin"
           cache: "gradle"
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 36
+      - name: Prepare Android SDK licenses & NDK
+        shell: bash
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$ANDROID_SDK_ROOT"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/platforms" || true
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then
+            sdkmanager --sdk_root="$ANDROID_HOME" "platforms;android-36" "build-tools;35.0.0" || true
+          fi
+          if [ ! -d "$ANDROID_HOME/ndk" ] || [ -z "$(ls -A "$ANDROID_HOME/ndk" 2>/dev/null)" ]; then
+            LATEST_NDK=$(sdkmanager --sdk_root="$ANDROID_HOME" --list 2>/dev/null | grep -oE 'ndk;[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1 || true)
+            if [ -n "$LATEST_NDK" ]; then
+              sdkmanager --sdk_root="$ANDROID_HOME" "$LATEST_NDK" || true
+            fi
+          fi
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -40,6 +53,9 @@ jobs:
           fi
 
       - name: Assemble Debug APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload Debug APK artifact
