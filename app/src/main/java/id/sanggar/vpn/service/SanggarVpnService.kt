@@ -93,24 +93,31 @@ class SanggarVpnService : VpnService() {
         }.also { it.start() }
     }
 
-    private var isStopping = false
+    private val stopping = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var serviceDestroyed = false
 
     private fun stopVpn(autoReconnect: Boolean) {
-        if (isStopping) return
-        isStopping = true
+        if (serviceDestroyed) return
+        if (!stopping.compareAndSet(false, true)) return
         if (!autoReconnect) {
-            reconnectThread?.interrupt()
+            runCatching { reconnectThread?.interrupt() }
             reconnectThread = null
         }
-        HevTunnelBridge.stop()
-        sshForwarder?.stop()
+        runCatching { HevTunnelBridge.stop() }
+        runCatching { sshForwarder?.stop() }
         sshForwarder = null
         runCatching { tunInterface?.close() }
         tunInterface = null
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+        }
         LogBus.log("VPN disconnected.")
-        isStopping = false
+        runCatching { stopSelf() }
     }
 
     private fun buildNotification(text: String): Notification {
@@ -135,7 +142,12 @@ class SanggarVpnService : VpnService() {
     }
 
     override fun onDestroy() {
-        stopVpn(autoReconnect = false)
+        serviceDestroyed = true
+        runCatching { HevTunnelBridge.stop() }
+        runCatching { sshForwarder?.stop() }
+        sshForwarder = null
+        runCatching { tunInterface?.close() }
+        tunInterface = null
         super.onDestroy()
     }
 
