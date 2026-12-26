@@ -1,0 +1,2 @@
+-keep class id.sanggar.vpn.tunnel.HevTunnelBridge { *; }
+-dontwarn org.bouncycastle.**
