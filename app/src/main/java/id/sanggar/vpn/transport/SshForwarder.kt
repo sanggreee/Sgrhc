@@ -154,7 +154,10 @@ class SshForwarder(
             }
 
             val ssh = sshClient ?: return
-            val channel = ssh.connection.channelOpenDirectTCPIP(dstHost, dstPort, "127.0.0.1", 0)
+            val channel = ssh.newDirectTCPIPChannel(
+                net.schmizz.sshj.connection.channel.direct.Parameters("127.0.0.1", 0, dstHost, dstPort)
+            )
+            channel.open()
             val reply = byteArrayOf(0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0)
             out.write(reply)
             out.flush()
