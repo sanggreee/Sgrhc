@@ -48,7 +48,7 @@
             android:gravity="end">
 
             <TextView
-                android:id="@+id/tvTimer"
+                android:id="@+id/tvDuration"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00:00"
@@ -78,7 +78,7 @@
         android:background="#0B1512">
 
         <TextView
-            android:id="@+id/tvTraffic"
+            android:id="@+id/tvSpeed"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="TX: 0 KB | RX: 0 KB"
@@ -131,7 +131,7 @@
                     android:layout_marginBottom="4dp" />
 
                 <Spinner
-                    android:id="@+id/spMode"
+                    android:id="@+id/spinnerMode"
                     android:layout_width="match_parent"
                     android:layout_height="42dp"
                     android:background="@drawable/bg_hc_input"
@@ -139,7 +139,7 @@
                     android:layout_marginBottom="8dp" />
 
                 <EditText
-                    android:id="@+id/etProfileName"
+                    android:id="@+id/etName"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
                     android:background="@drawable/bg_hc_input"
@@ -176,7 +176,7 @@
                     android:layout_marginBottom="8dp">
 
                     <EditText
-                        android:id="@+id/etSshHost"
+                        android:id="@+id/etHost"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="3"
@@ -190,7 +190,7 @@
                         android:layout_marginEnd="6dp" />
 
                     <EditText
-                        android:id="@+id/etSshPort"
+                        android:id="@+id/etPort"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
@@ -210,7 +210,7 @@
                     android:orientation="horizontal">
 
                     <EditText
-                        android:id="@+id/etUsername"
+                        android:id="@+id/etUser"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
@@ -224,7 +224,7 @@
                         android:layout_marginEnd="6dp" />
 
                     <EditText
-                        android:id="@+id/etPassword"
+                        android:id="@+id/etPass"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
@@ -340,7 +340,7 @@
                 android:layout_marginBottom="8dp">
 
                 <Button
-                    android:id="@+id/btnSave"
+                    android:id="@+id/btnSaveConfig"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
                     android:layout_weight="1"
@@ -352,7 +352,7 @@
                     android:layout_marginEnd="6dp" />
 
                 <Button
-                    android:id="@+id/btnImport"
+                    android:id="@+id/btnImportConfig"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
                     android:layout_weight="1"
@@ -364,7 +364,7 @@
                     android:layout_marginEnd="6dp" />
 
                 <Button
-                    android:id="@+id/btnExport"
+                    android:id="@+id/btnExportConfig"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
                     android:layout_weight="1"
@@ -382,7 +382,7 @@
                 android:layout_marginBottom="10dp">
 
                 <Button
-                    android:id="@+id/btnSplitApps"
+                    android:id="@+id/btnSplitTunnel"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
                     android:layout_weight="2"
