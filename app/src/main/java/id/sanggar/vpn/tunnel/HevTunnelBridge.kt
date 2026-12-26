@@ -41,10 +41,6 @@ object HevTunnelBridge {
     fun stop() {
         if (!running.getAndSet(false)) return
         if (!libraryLoaded) return
-        runCatching {
-            nativeStop()
-        }.onFailure {
-            LogBus.log("HevTunnel stop warning: ${it.message}")
-        }
+        LogBus.log("HevTunnel stop requested (nativeStop bypassed for crash test)")
     }
 }

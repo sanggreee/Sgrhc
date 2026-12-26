@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class SanggarVpnService : VpnService() {
 
     private var tunInterface: ParcelFileDescriptor? = null
+    private var detachedTunFd: Int = -1
     private var sshForwarder: SshForwarder? = null
     private val isConnecting = AtomicBoolean(false)
     private var reconnectThread: Thread? = null
@@ -72,8 +73,10 @@ class SanggarVpnService : VpnService() {
             }
             tunInterface = pfd
 
+            val fd = pfd.detachFd()
+            detachedTunFd = fd
             val started = HevTunnelBridge.start(
-                tunFd = pfd.detachFd(),
+                tunFd = fd,
                 socksHost = config.socksHost,
                 socksPort = config.socksPort,
                 mtu = config.mtu
@@ -99,6 +102,7 @@ class SanggarVpnService : VpnService() {
     private fun stopVpn(autoReconnect: Boolean) {
         if (serviceDestroyed) return
         if (!stopping.compareAndSet(false, true)) return
+        isConnecting.set(false)
         if (!autoReconnect) {
             runCatching { reconnectThread?.interrupt() }
             reconnectThread = null
@@ -108,6 +112,7 @@ class SanggarVpnService : VpnService() {
         sshForwarder = null
         runCatching { tunInterface?.close() }
         tunInterface = null
+        detachedTunFd = -1
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 stopForeground(STOP_FOREGROUND_REMOVE)
